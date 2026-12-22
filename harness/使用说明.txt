@@ -1,0 +1,21 @@
+Harness 3.0 | Claude Code 和 Codex 本地 CLI
+一、安装或升级
+解压到新目录。在安装包目录用日常开发账号执行，无需提前卸载。
+macOS / Linux    python3 install.py
+Windows          py -3 install.py
+可先加 --dry-run 预览，再正式安装，最后加 --check 检查文件。Python 3.8+，Hook 使用同一平台命令，需在客户端 PATH 中可用。WSL、远程机需在实际运行 CLI 的环境安装。检查只核对文件，无法证明客户端已经授权或执行。
+重开客户端。查看 /hooks 或客户端的 Hooks 管理界面，按提示审查 UserPromptSubmit 和 Stop，核对命令指向个人目录下 .harness/v3.py hook 后再信任。不会替你写入信任状态、关闭沙箱或绕过组织限制。若存在旧会话，开启新会话。
+
+二、每个已有或新项目接入一次
+在项目根目录选一个客户端运行 /harness init（Claude Code）或 $harness init（Codex）。v1/v2 初始化过的项目也要运行一次。两端共享本机注册。初始化还会按项目情况完善工程验证，请查看项目 diff。接入后开新会话。目录移动、换机器或使用独立 worktree 时重新注册。
+排查时可直接在项目根目录运行 python3 -I "$HOME/.harness/v3.py" init 或 Windows PowerShell 下 py -3 -I "$HOME/.harness/v3.py" init。此命令只负责登记与指令，完整工程审计仍由 Skill 完成。
+项目已有 LESSONS.md 或 docs/LESSONS.md 时复用，否则创建 docs/LESSONS.md。两处同时存在且未登记时先停止，保留文件，由用户决定权威记录。追加日常原则到有效 AGENTS 文件。没有 CLAUDE.md 时优先引用 AGENTS.md，已有独立文件则保留并补充指令。请在标记外添加个人规则。
+
+三、运行原理与限制
+项目指令要求日常开发主动自查。全局 Hook 仅在本机已登记的目录启用复盘。提交提示时保存文件路径、大小、修改时间的合并摘要，结束前再比较。有变化时请求模型继续一次，检查本轮自身失误、漏测和高价值防护。每第 10 次触发附加近期治理抽查。没有值得记录的教训就不写入。重大变更先讨论。只读任务不允许改项目。手动使用 advise / audit / work / review / learn 仍有效。
+运行时不会保存提示词、对话正文或源码。~/.harness/projects 保存按项目路径摘要索引的记录位置，state 保存摘要与近似次数。排除 .git、node_modules、build、target、vendor 等常见目录和部分临时文件。超过 4 万文件或扫描约 2 秒时退化为末条回复关键词判断。并行会话、其他进程改动、权限、超时、忽略目录、已有 Hook 续跑、手动中断和模型行为会造成漏报或误报。目录扫描和模型续跑有时间及用量成本。没有定时后台服务，未触发任务时不会自行修改仓库。
+自测建议：在临时项目 init 后开新会话，请 AI 修复一个有复现的漏测问题。检查 Hook 记录、回归用例及必要时的经验条目。切勿以经验条数衡量效果。
+
+四、保留与回退
+配置使用 UTF-8。沿用 CLAUDE_CONFIG_DIR 和 CODEX_HOME，非空 AGENTS.override.md 优先。默认 ~/.claude/CLAUDE.md、~/.codex/AGENTS.md 保留 v2 协作段；~/.claude/skills 和 ~/.agents/skills 下的 harness 只升级原版。~/.claude/settings.json 和 ~/.codex/hooks.json 仅插入新事件项，保留原键和 Hook。非标准 JSON、重复键、编辑过的托管段、定制 Skill、链接冲突会停止，请先手工比较，不要删除定制内容。写入前备份现有文件到 ~/.harness/backups/v3-*/，paths.txt 标明来源。保护私人备份。写入失败尝试回滚。
+临时停用可在客户端管理界面禁用本工具的两个 Hook。卸载时先从两个 JSON 的相应事件列表移除仅包含本工具命令的项，再移除 ~/.harness/v3.py 与本工具的 state、projects 记录。项目文件可通过 diff 移除 project-v3 标记段和本次新增的导入，保留经验和其他内容。回退旧版请对照备份恢复两份 SKILL.md；全局 partnership 段若本次新增且不再需要，可移除该段。不要整份覆盖后续人工编辑。
